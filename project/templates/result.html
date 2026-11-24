@@ -77,13 +77,8 @@ setTimeout(() => {
         <ul class="find-list">
             {% for r in results.keys() %}
                 <li>
-                    {% if task.quantities is defined and task.quantities[r] is defined %}
-                        {% set qty = task.quantities[r] %}
-                        {% if qty is iterable and qty is not string %}
-                            {{ qty[0] }}
-                        {% else %}
-                            {{ qty }}
-                        {% endif %}
+                    {% if task.quantities is defined %}
+                        {{ task.quantities[r][0] }}
                     {% elif task.outputs is defined %}
                         {{ task.outputs[r] }}
                     {% else %}
@@ -106,6 +101,9 @@ setTimeout(() => {
                 <h2 style="margin: 0;">✅ Ответ</h2>
                 <div class="format-buttons">
                     <button class="format-btn active" data-format="decimal" onclick="setFormat('decimal')">Десятичная</button>
+                    {% if has_fraction %}
+                    <button class="format-btn" data-format="fraction" onclick="setFormat('fraction')">Дробь</button>
+                    {% endif %}
                     {% if has_root %}
                     <button class="format-btn" data-format="root" onclick="setFormat('root')">Корень</button>
                     {% endif %}
@@ -146,6 +144,8 @@ setTimeout(() => {
 
         <div class="actions">
             <a href="{{ url_for('task', task_id=task_id) }}" class="btn btn-primary-light">🔄 Решить ещё</a>
+            <button class="btn btn-outline" onclick="openCompareModal()">🔍 Сравнить</button>
+            <a href="{{ url_for('download_pdf', task_id=task_id) }}" class="btn btn-outline">📄 PDF</a>
             <button class="btn btn-outline" onclick="window.print()">🖨 Печать</button>
         </div>
     </div>
@@ -185,7 +185,7 @@ setTimeout(() => {
     </div>
 </div>
 
-{% endblock %}
+{% endif %}
 
 {% block scripts %}
 <script>
@@ -316,14 +316,18 @@ function setFormat(format) {
             let formatted = '';
             if (format === 'decimal') {
                 formatted = formatLargeNumber(num);
-            } else if (format === 'root') {
-                // Показываем вычисленный ответ с единицами измерения
-                const unit = item.dataset.unit;
-                if (unit) {
-                    formatted = `${formatLargeNumber(num)} ${unit}`;
+            } else if (format === 'fraction') {
+                const frac = toFraction(num);
+                if (frac.den === 1) {
+                    formatted = frac.num.toString();
                 } else {
-                    formatted = formatLargeNumber(num);
+                    const sign = frac.num < 0 ? '-' : '';
+                    const absNum = Math.abs(frac.num);
+                    formatted = `<span class="fraction"><span class="fraction-num">${sign}${absNum}</span><span class="fraction-bar">—</span><span class="fraction-den">${frac.den}</span></span>`;
                 }
+            } else if (format === 'root') {
+                const sqrtResult = simplifySquareRoot(Math.abs(num));
+                formatted = sqrtResult && Math.abs(num) > 1 ? (num < 0 ? `-(${sqrtResult})` : sqrtResult) : formatLargeNumber(num);
             }
             
             // Сохраняем label и заменяем только значение

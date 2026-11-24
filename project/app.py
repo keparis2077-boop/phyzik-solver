@@ -321,7 +321,8 @@ def math_solve(task_id):
     return render_template('math_task.html',
                            task=task, task_id=task_id,
                            results=results, steps=steps, explanation=explanation,
-                           error=error, has_root=has_root, has_fraction=has_fraction)
+                           error=error, has_root=has_root, has_fraction=has_fraction,
+                           no_solution=results.get('no_solution', False))
 
 
 # ==================== ХИМИЯ ====================
