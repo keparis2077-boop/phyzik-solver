@@ -7,7 +7,6 @@ import math
 
 def generate_graph(graph_type, data):
     """
-    Генерация SVG-графика.
 
     Args:
         graph_type: тип графика (kinematics, freefall, ballistics, ohm, energy,

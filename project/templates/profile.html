@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Профиль — {{ user.username }}{% endblock %}
+{% block content %}
+
+<div class="profile-container">
+    <!-- Профиль -->
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar">{{ user.username[0]|upper }}</div>
+            <div class="profile-info">
+                <h1>{{ user.username }}</h1>
+                <p class="profile-email">{{ user.email }}</p>
+                <p class="profile-joined">На сайте с {{ user.created_at }}</p>
+            </div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="profile-stats">
+            <div class="stat-box stat-box-enhanced">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-value">{{ user.xp }}</div>
+                <div class="stat-label">Опыт (XP)</div>
+                <div class="xp-progress">
+                    <div class="xp-progress-fill" style="width: {{ (user.xp % 100) }}%"></div>
+                </div>
+            </div>
+            <div class="stat-box stat-box-enhanced">
+                <div class="stat-icon">🪙</div>
+                <div class="stat-value">{{ user.coins }}</div>
+                <div class="stat-label">Монеты</div>
+            </div>
+            <div class="stat-box stat-box-enhanced">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-value">{{ user.streak }}</div>
+                <div class="stat-label">Серия</div>
+            </div>
+            <div class="stat-box stat-box-enhanced">
+                <div class="stat-icon">📊</div>
+                <div class="stat-value">{{ history|length }}</div>
+                <div class="stat-label">Решено</div>
+            </div>
+        </div>
+        
+        <!-- Уровень -->
+        <div style="margin-top: 24px; padding: 16px; background: var(--bg); border-radius: var(--radius-sm);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span style="font-weight: 700; font-size: 16px;">Уровень {{ (user.xp // 100) + 1 }}</span>
+                <span style="color: var(--text-secondary); font-size: 14px;">{{ user.xp }} / {{ (user.xp // 100 + 1) * 100 }} XP</span>
+            </div>
+            <div class="xp-progress" style="height: 12px; border-radius: 6px;">
+                <div class="xp-progress-fill" style="width: {{ (user.xp % 100) }}%; border-radius: 6px;"></div>
+            </div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">
+                Решите ещё {{ 100 - (user.xp % 100) }} задач(и) для следующего уровня
+            </p>
+        </div>
+    </div>
+
+    <!-- История -->
+    <div class="history-section">
+        <h2>📋 История решений</h2>
+        {% if history %}
+        <div class="history-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Задача</th>
+                        <th>Дано</th>
+                        <th>Ответ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in history %}
+                    <tr>
+                        <td>{{ record.created_at }}</td>
+                        <td>
+                            <strong>{{ record.task_name }}</strong>
+                            <br><small>{{ record.task_id }}</small>
+                        </td>
+                        <td>{{ record.inputs }}</td>
+                        <td>{{ record.results }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div style="font-size: 48px; margin-bottom: 12px;">📭</div>
+            <p>Вы ещё не решали задачи</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary" style="margin-top: 16px;">Начать решать</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Выход -->
+    <div style="text-align: center; margin-top: 32px;">
+        <a href="{{ url_for('logout') }}" class="btn btn-danger">Выйти из аккаунта</a>
+    </div>
+</div>
+
+<style>
+.stat-box-enhanced {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-box-enhanced::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.1), transparent);
+    transition: left 0.5s;
+}
+
+.stat-box-enhanced:hover::before {
+    left: 100%;
+}
+
+.stat-box-enhanced:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+</style>
+{% endblock %}
