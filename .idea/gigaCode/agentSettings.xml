@@ -6,6 +6,9 @@
         <Execute>
           <option name="pattern" value="tail *" />
         </Execute>
+        <Execute>
+          <option name="pattern" value="$PROJECT_DIR$/.venv/bin/python -c &quot;&#10;import sys&#10;sys.path.insert(0, '/Users/selecty/PycharmProjects/phyzik-solver/project')&#10;from math_tasks import solve_quadratic_inequality_task, solve_linear_inequality_task&#10;&#10;print('=== Тест исправлений ===')&#10;print()&#10;&#10;# Test 1: неравенство с D=84&#10;print('1. x² - 4x - 17 &gt; 0 (D=84)')&#10;result, steps, expl = solve_quadratic_inequality_task({'a': '1', 'b': '-4', 'c': '-17', 'op': '&gt;'})&#10;print(f'   Results dict: {result}')&#10;print()&#10;&#10;# Test 2: неравенство D=12&#10;print('2. x² - 4x + 1 &gt; 0 (D=12)')&#10;result, steps, expl = solve_quadratic_inequality_task({'a': '1', 'b': '-4', 'c': '1', 'op': '&gt;'})&#10;print(f'   Results dict: {result}')&#10;print()&#10;&#10;# Test 3: неравенство D=0&#10;print('3. x² - 2x + 1 ≤ 0 (D=0)')&#10;result, steps, expl = solve_quadratic_inequality_task({'a': '1', 'b': '-2', 'c': '1', 'op': '≤'})&#10;print(f'   Results dict: {result}')&#10;print()&#10;&#10;# Test 4: неравенство D&lt;0&#10;print('4. x² + 1 &gt; 0 (D=-4)')&#10;result, steps, expl = solve_quadratic_inequality_task({'a': '1', 'b': '0', 'c': '1', 'op': '&gt;'})&#10;print(f'   Results dict: {result}')&#10;print()&#10;&#10;# Test 5: линейное неравенство&#10;print('5. 2x - 3 &gt; 0 (линейное)')&#10;result, steps, expl = solve_linear_inequality_task({'a': '2', 'b': '-3', 'op': '&gt;'})&#10;print(f'   Results dict: {result}')&#10;print()&#10;&#10;# Test 6: линейное неравенство с дробным результатом&#10;print('6. 3x - 7 &gt; 0 (линейное)')&#10;result, steps, expl = solve_linear_inequality_task({'a': '3', 'b': '-7', 'op': '&gt;'})&#10;print(f'   Results dict: {result}')&#10;&quot;" />
+        </Execute>
       </list>
     </option>
   </component>

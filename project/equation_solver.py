@@ -60,7 +60,7 @@ def parse_user_input(expr_str: str):
     try:
         expr = parse_expr(
             s,
-            local_dict={'pi': pi, 'e': E, 'sqrt': sqrt, 'abs': Abs},
+            local_dict={'pi': pi, 'e': E, 'sqrt': sqrt, 'abs': Abs, 'sin': sin, 'cos': cos, 'tan': tan, 'log': log, 'exp': exp},
             transformations=PARSING_TRANSFORMATIONS,
             evaluate=True,
         )

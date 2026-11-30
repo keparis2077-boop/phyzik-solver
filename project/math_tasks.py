@@ -2,6 +2,17 @@
 Математические задачи: алгебра, геометрия, тригонометрия
 """
 
+import math
+
+
+def fmt_num(val):
+    """Форматирует число, убирая лишние нули и точку в конце."""
+    s = f"{val:.4f}".rstrip('0')
+    if s.endswith('.'):
+        s = s[:-1]
+    return s
+
+
 MATH_TASKS = {
     # ===== АЛГЕБРА =====
     'quadratic_equation': {
@@ -362,6 +373,131 @@ MATH_TASKS = {
 }
 
 
+def simplify_sqrt_int(n):
+    """
+    Упрощает √n до вида (a, b), где √n = a·√b и b свободно от квадратов.
+    Если n — полный квадрат, возвращает (sqrt_n, None).
+    Примеры:
+        √4 → (2, None)
+        √20 → (2, 5)  т.к. √20 = 2√5
+        √12 → (2, 3)  т.к. √12 = 2√3
+        √7 → (1, 7)   т.к. √7 = √7
+    """
+    if n <= 0:
+        return None
+    if n == 1:
+        return (1, None)
+    
+    # Находим наибольший полный квадрат, делящий n
+    largest_square = 1
+    for i in range(int(math.isqrt(n)), 1, -1):
+        if n % (i * i) == 0:
+            largest_square = i * i
+            break
+    
+    a_factor = int(math.isqrt(largest_square))
+    b_free = n // largest_square
+    
+    if b_free == 1:
+        return (a_factor, None)  # полный квадрат
+    else:
+        return (a_factor, b_free)
+
+
+def format_quadratic_exact(a_coef, b_coef, D):
+    """
+    Форматирует корни квадратного уравнения в упрощённой радикальной форме.
+    Возвращает строку типа '2 ± √5', '(-3 ± √7)/2', '1.5 ± √2' и т.д.
+    
+    Args:
+        a_coef: коэффициент a (при x²)
+        b_coef: коэффициент b (при x)
+        D: дискриминант (положительный, не полный квадрат)
+    """
+    neg_b = -b_coef
+    denom = 2 * a_coef
+    
+    # Упрощаем √D
+    sqrt_result = simplify_sqrt_int(D)
+    if sqrt_result is None:
+        return None
+    
+    a_factor, b_free = sqrt_result
+    
+    if b_free is None:
+        # D — полный квадрат
+        sqrt_D = a_factor
+        x1_val = (neg_b + sqrt_D) / denom
+        x2_val = (neg_b - sqrt_D) / denom
+        if x1_val == int(x1_val) and x2_val == int(x2_val):
+            return f"{int(x1_val)} и {int(x2_val)}"
+        else:
+            return f"({neg_b}+√{D})/{denom} и ({neg_b}-√{D})/{denom}"
+    
+    # D — не полный квадрат: √D = a_factor·√b_free
+    # x = (neg_b ± a_factor·√b_free) / denom
+    
+    # Проверяем, можно ли сократить
+    if denom != 0:
+        can_simp_rational = (neg_b % denom == 0)
+        can_simp_sqrt_coeff = (a_factor % denom == 0)
+    else:
+        can_simp_rational = False
+        can_simp_sqrt_coeff = False
+    
+    if can_simp_rational and can_simp_sqrt_coeff:
+        simp_rational = neg_b // denom
+        simp_sqrt_coeff = a_factor // denom
+        
+        if simp_sqrt_coeff == 1:
+            if simp_rational == 0:
+                return f"±√{b_free}"
+            else:
+                return f"{simp_rational} ± √{b_free}"
+        else:
+            if simp_rational == 0:
+                return f"±{simp_sqrt_coeff}√{b_free}"
+            else:
+                return f"{simp_rational} ± {simp_sqrt_coeff}√{b_free}"
+    elif can_simp_sqrt_coeff:
+        simp_sqrt_coeff = a_factor // denom
+        if simp_sqrt_coeff == 1:
+            return f"({neg_b} ± √{b_free})/{denom}"
+        else:
+            return f"({neg_b} ± {simp_sqrt_coeff}√{b_free})/{denom}"
+    elif can_simp_rational:
+        simp_rational = neg_b // denom
+        # Используем упрощённый √D = a_factor√b_free
+        # Проверяем, можно ли сократить дробь a_factor/denom
+        from math import gcd
+        common = gcd(a_factor, abs(denom))
+        simp_sqrt_num = a_factor // common
+        simp_sqrt_den = denom // common
+        
+        if simp_sqrt_num == 1:
+            if simp_sqrt_den == 1:
+                sqrt_part = f"√{b_free}"
+            else:
+                sqrt_part = f"√{b_free}/{simp_sqrt_den}"
+        else:
+            if simp_sqrt_den == 1:
+                sqrt_part = f"{simp_sqrt_num}√{b_free}"
+            else:
+                sqrt_part = f"{simp_sqrt_num}√{b_free}/{simp_sqrt_den}"
+        
+        if simp_rational == 0:
+            return f"±{sqrt_part}"
+        else:
+            return f"{simp_rational} ± {sqrt_part}"
+    else:
+        # Упрощённая форма: используем упрощённое √D
+        if a_factor == 1:
+            sqrt_D_display = f"√{D}"
+        else:
+            sqrt_D_display = f"{a_factor}√{b_free}"
+        return f"({neg_b} ± {sqrt_D_display})/{denom}"
+
+
 def solve_quadratic(data):
     """Решение квадратного уравнения"""
     import math
@@ -385,9 +521,6 @@ def solve_quadratic(data):
         f"Дискриминант: D = b² - 4ac = {b}² - 4·{a}·{c} = {D}",
     ]
     
-    # Точное выражение дискриминанта
-    D_str = str(int(D)) if D == int(D) else f"{D:.4f}".rstrip('0')
-    
     if D < 0:
         steps.append("D < 0: корней нет")
         return {}, steps, "Квадратное уравнение не имеет действительных корней"
@@ -406,34 +539,58 @@ def solve_quadratic(data):
         x1 = (-b + sqrt_D) / (2*a)
         x2 = (-b - sqrt_D) / (2*a)
         
-        # Строим точное выражение
-        b_str = str(int(b)) if b == int(b) else str(b)
-        a_str = str(int(a)) if a == int(a) else str(a)
+        # Упрощённая радикальная форма
+        D_int = int(D) if D == int(D) else None
         
-        # x = (-b ± √D) / 2a
-        neg_b = -b
-        neg_b_str = str(int(neg_b)) if neg_b == int(neg_b) else str(neg_b)
-        
-        if D == int(D):
-            exact_expr1 = f"({neg_b_str}+√{int(D)})/{int(2*a)}"
-            exact_expr2 = f"({neg_b_str}-√{int(D)})/{int(2*a)}"
+        if D_int is not None and D_int > 0:
+            sqrt_result = simplify_sqrt_int(D_int)
+            if sqrt_result and sqrt_result[1] is not None:
+                # √D упрощается до a√b
+                a_factor, b_free = sqrt_result
+                if a_factor == 1:
+                    sqrt_D_simplified = f"√{D_int}"
+                else:
+                    sqrt_D_simplified = f"{a_factor}√{b_free}"
+            else:
+                sqrt_D_simplified = str(int(sqrt_D))
+            exact_formula = f"x = (-b ± √D) / 2a = ({-int(b)} ± {sqrt_D_simplified}) / {int(2*a)}"
         else:
-            exact_expr1 = f"({neg_b_str}+√{D_str})/{int(2*a)}"
-            exact_expr2 = f"({neg_b_str}-√{D_str})/{int(2*a)}"
+            exact_formula = f"x = (-b ± √D) / 2a"
         
-        sqrt_D_str = str(int(sqrt_D)) if sqrt_D == int(sqrt_D) else f"{sqrt_D:.4f}".rstrip('0')
+        # Точная форма корней
+        exact_roots = format_quadratic_exact(int(a), int(b), D_int if D_int else int(round(D)))
+        if exact_roots:
+            steps.append(f"Точные корни: {exact_roots}")
         
         steps.append(f"D > 0: два корня")
-        steps.append(f"√D = √{D_str} ≈ {sqrt_D_str}")
-        steps.append(f"x₁ = (-b + √D) / 2a = {exact_expr1} ≈ {x1:.2f}")
-        steps.append(f"x₂ = (-b - √D) / 2a = {exact_expr2} ≈ {x2:.2f}")
+        if D_int is not None:
+            sqrt_result = simplify_sqrt_int(D_int)
+            if sqrt_result and sqrt_result[1] is not None:
+                a_factor, b_free = sqrt_result
+                if a_factor == 1:
+                    steps.append(f"√D = √{D_int} = √{b_free}")
+                else:
+                    steps.append(f"√D = √{D_int} = {a_factor}√{b_free}")
+            else:
+                steps.append(f"√D = √{D_int} = {int(sqrt_D)}")
+        steps.append(f"x₁ ≈ {x1:.2f}")
+        steps.append(f"x₂ ≈ {x2:.2f}")
         
-        return {
+        # Формируем подписи для результатов
+        if exact_roots and '±' in exact_roots:
+            # Показываем точную форму
+            result_label = exact_roots
+        else:
+            result_label = None
+        
+        results = {
             'x₁': f'{x1:.2f}',
             'x₂': f'{x2:.2f}',
-            'x₁_exact': exact_expr1,
-            'x₂_exact': exact_expr2
-        }, steps, "Квадратное уравнение имеет два корня"
+        }
+        if result_label:
+            results['корни'] = result_label
+        
+        return results, steps, "Квадратное уравнение имеет два корня"
 
 
 def solve_linear(data):
@@ -1342,12 +1499,14 @@ def solve_linear_inequality_task(data):
     
     return {
         'interval': interval,
-        'x_value': f"{x_val:.4f}".rstrip('0'),
+        'x_value': fmt_num(x_val),
     }, steps, "Линейное неравенство: делим на коэффициент при x, при отрицательном a — меняем знак"
 
 
 def solve_quadratic_inequality_task(data):
     """Решение квадратного неравенства: ax² + bx + c op 0"""
+    import math
+    
     a = float(data.get('a', '1'))
     b = float(data.get('b', '0'))
     c = float(data.get('c', '0'))
@@ -1363,14 +1522,30 @@ def solve_quadratic_inequality_task(data):
     
     roots = []
     if D > 0:
-        import math
         sqrt_D = math.sqrt(D)
         x1 = (-b - sqrt_D) / (2*a)
         x2 = (-b + sqrt_D) / (2*a)
         roots = [min(x1, x2), max(x1, x2)]
         steps.append(f"D > 0: два корня")
-        steps.append(f"x₁ = {roots[0]:.4f}".rstrip('0'))
-        steps.append(f"x₂ = {roots[1]:.4f}".rstrip('0'))
+        
+        # Упрощённая радикальная форма корней
+        D_int = int(D) if D == int(D) else None
+        if D_int is not None and D_int > 0:
+            exact_roots = format_quadratic_exact(int(round(a)), int(round(b)), D_int)
+            if exact_roots:
+                steps.append(f"Точные корни: {exact_roots}")
+            
+            # Показываем упрощённый √D
+            sqrt_result = simplify_sqrt_int(D_int)
+            if sqrt_result and sqrt_result[1] is not None:
+                a_factor, b_free = sqrt_result
+                if a_factor == 1:
+                    steps.append(f"√D = √{D_int} = √{b_free}")
+                else:
+                    steps.append(f"√D = √{D_int} = {a_factor}√{b_free}")
+        
+        steps.append(f"x₁ ≈ {fmt_num(roots[0])}")
+        steps.append(f"x₂ ≈ {fmt_num(roots[1])}")
     elif D == 0:
         x = -b / (2*a)
         roots = [x]
@@ -1383,55 +1558,65 @@ def solve_quadratic_inequality_task(data):
         # Два корня делят числовую прямую на 3 интервала
         # Определяем знак в каждом
         sign_a = a > 0
+        r0 = fmt_num(roots[0])
+        r1 = fmt_num(roots[1])
         
         if op in ['>', '≥']:
             # a > 0: парабола ветвями вверх, > 0 вне корней
             if sign_a:
                 if op == '>':
-                    interval = f"x ∈ (-∞, {roots[0]:.4f}".rstrip('0') + f") ∪ ({roots[1]:.4f}".rstrip('0') + ", +∞)"
+                    interval = f"x ∈ (-∞, {r0}) ∪ ({r1}, +∞)"
                 else:
-                    interval = f"x ∈ (-∞, {roots[0]:.4f}".rstrip('0') + f"] ∪ [{roots[1]:.4f}".rstrip('0') + ", +∞)"
+                    interval = f"x ∈ (-∞, {r0}] ∪ [{r1}, +∞)"
             else:
                 if op == '>':
-                    interval = f"x ∈ ({roots[0]:.4f}".rstrip('0') + f", {roots[1]:.4f}".rstrip('0') + ")"
+                    interval = f"x ∈ ({r0}, {r1})"
                 else:
-                    interval = f"x ∈ [{roots[0]:.4f}".rstrip('0') + f", {roots[1]:.4f}".rstrip('0') + "]"
+                    interval = f"x ∈ [{r0}, {r1}]"
         else:
             # < или ≤
             if sign_a:
                 if op == '<':
-                    interval = f"x ∈ ({roots[0]:.4f}".rstrip('0') + f", {roots[1]:.4f}".rstrip('0') + ")"
+                    interval = f"x ∈ ({r0}, {r1})"
                 else:
-                    interval = f"x ∈ [{roots[0]:.4f}".rstrip('0') + f", {roots[1]:.4f}".rstrip('0') + "]"
+                    interval = f"x ∈ [{r0}, {r1}]"
             else:
                 if op == '<':
-                    interval = f"x ∈ (-∞, {roots[0]:.4f}".rstrip('0') + f") ∪ ({roots[1]:.4f}".rstrip('0') + ", +∞)"
+                    interval = f"x ∈ (-∞, {r0}) ∪ ({r1}, +∞)"
                 else:
-                    interval = f"x ∈ (-∞, {roots[0]:.4f}".rstrip('0') + f"] ∪ [{roots[1]:.4f}".rstrip('0') + ", +∞)"
+                    interval = f"x ∈ (-∞, {r0}] ∪ [{r1}, +∞)"
     elif D == 0:
         x = roots[0]
-        if op in ['>', '≥']:
-            if a > 0:
-                if op == '>':
-                    interval = f"x ∈ (-∞, {x:.4f}".rstrip('0') + f") ∪ ({x:.4f}".rstrip('0') + ", +∞)"
-                else:
-                    interval = f"x ∈ (-∞, {x:.4f}".rstrip('0') + f"] ∪ [{x:.4f}".rstrip('0') + ", +∞)"
-            else:
-                if op == '>':
-                    interval = "нет решений"
-                else:
-                    interval = f"x = {x:.4f}".rstrip('0')
+        x_str = fmt_num(x)
+        
+        if a > 0:
+            # Парабола ветвями вверх, вершина на оси x
+            if op == '>':
+                # Строго больше 0: все x кроме вершины (точка)
+                interval = f"x ∈ (-∞, {x_str}) ∪ ({x_str}, +∞)"
+            elif op == '≥':
+                # Больше или равно 0: все x (включая вершину)
+                interval = "x ∈ (-∞, +∞)"
+            elif op == '<':
+                # Строго меньше 0: нет решений (парабола ≥ 0)
+                interval = "нет решений"
+            else:  # ≤
+                # Меньше или равно 0: только точка вершины
+                interval = f"x = {x_str}"
         else:
-            if a > 0:
-                if op == '<':
-                    interval = "нет решений"
-                else:
-                    interval = "нет решений"
-            else:
-                if op == '<':
-                    interval = f"x ∈ (-∞, {x:.4f}".rstrip('0') + f") ∪ ({x:.4f}".rstrip('0') + ", +∞)"
-                else:
-                    interval = f"x ∈ (-∞, {x:.4f}".rstrip('0') + f"] ∪ [{x:.4f}".rstrip('0') + ", +∞)"
+            # a < 0: парабола ветвями вниз, вершина на оси x
+            if op == '>':
+                # Строго больше 0: нет решений (парабола ≤ 0)
+                interval = "нет решений"
+            elif op == '≥':
+                # Больше или равно 0: только точка вершины
+                interval = f"x = {x_str}"
+            elif op == '<':
+                # Строго меньше 0: все x кроме вершины (точка)
+                interval = f"x ∈ (-∞, {x_str}) ∪ ({x_str}, +∞)"
+            else:  # ≤
+                # Меньше или равно 0: все x (включая вершину)
+                interval = "x ∈ (-∞, +∞)"
     else:
         # D < 0
         if a > 0:
@@ -1455,10 +1640,24 @@ def solve_quadratic_inequality_task(data):
     else:
         explanation += ", парабола не пересекает ось x"
     
-    return {
+    result_dict = {
         'interval': interval,
-        'D': f"{D:.4f}".rstrip('0'),
-    }, steps, explanation
+        'D': fmt_num(D),
+    }
+    
+    # Добавляем точные корни в радикальной форме
+    if D > 0 and len(roots) == 2:
+        exact_roots = format_quadratic_exact(int(round(a)), int(round(b)), int(round(D)))
+        if exact_roots:
+            result_dict['корни'] = exact_roots
+    elif D == 0 and len(roots) == 1:
+        x = roots[0]
+        if x == int(x):
+            result_dict['x'] = str(int(x))
+        else:
+            result_dict['x'] = fmt_num(x)
+    
+    return result_dict, steps, explanation
 
 
 def solve_rational_inequality_task(data):
