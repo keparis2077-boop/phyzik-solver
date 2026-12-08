@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ФИЗИК-РЕШИБОТЧИК — Презентация проекта</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Calibri', Arial, sans-serif;
+            background: #1a1a2e;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 60px 80px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            opacity: 1;
+        }
+
+        /* ===== СЛАЙД 1: ТИТУЛЬНЫЙ ===== */
+        .slide-title {
+            background: linear-gradient(135deg, #000080 0%, #000060 100%);
+            color: #ffffff;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .slide-title .school {
+            font-size: 24px;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .slide-title h1 {
+            font-size: 72px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .slide-title .subtitle {
+            font-size: 28px;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .slide-title .divider {
+            width: 120px;
+            height: 4px;
+            background: #006400;
+            margin: 0 auto 40px;
+        }
+
+        .slide-title .author {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .slide-title .supervisor {
+            font-size: 18px;
+            opacity: 0.8;
+        }
+
+        .slide-title .city-year {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 40px;
+        }
+
+        /* ===== ОБЩИЕ СЛАЙДЫ ===== */
+        .slide-content {
+            background: #ffffff;
+            color: #000000;
+            justify-content: flex-start;
+        }
+
+        .slide-header {
+            font-size: 48px;
+            font-weight: 700;
+            color: #000080;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 4px solid #000080;
+        }
+
+        .slide-divider {
+            width: 100%;
+            height: 3px;
+            background: #000080;
+            margin: 15px 0;
+        }
+
+        .slide-body {
+            font-size: 24px;
+            line-height: 1.8;
+            color: #000000;
+        }
+
+        .slide-body ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .slide-body li {
+            margin-bottom: 12px;
+            padding-left: 10px;
+        }
+
+        .slide-body .highlight {
+            color: #006400;
+            font-weight: 700;
+            font-size: 26px;
+        }
+
+        .slide-body .code {
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            background: #f5f5f5;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #000080;
+        }
+
+        .slide-body .scheme {
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+
+        .slide-footer {
+            position: absolute;
+            bottom: 30px;
+            left: 80px;
+            font-size: 14px;
+            color: #808080;
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 30px;
+            right: 80px;
+            background: #000080;
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        /* ===== НАВИГАЦИЯ ===== */
+        .nav {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .nav button {
+            background: #000080;
+            color: #ffffff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav button:hover {
+            background: #006400;
+        }
+
+        .nav button:disabled {
+            background: #808080;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffffff;
+            font-size: 16px;
+            z-index: 100;
+        }
+
+        /* ===== ПРОГРЕСС-БАР ===== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: #006400;
+            transition: width 0.3s;
+            z-index: 100;
+        }
+
+        /* ===== ТАБЛИЦА ===== */
+        .slide-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .slide-body th,
+        .slide-body td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .slide-body th {
+            background: #000080;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .slide-body tr:nth-child(even) {
+            background: #f5f5f5;
+        }
+
+        /* ===== АДАПТИВНОСТЬ ===== */
+        @media (max-width: 1024px) {
+            .slide {
+                padding: 40px;
+            }
+            .slide-header {
+                font-size: 36px;
+            }
+            .slide-body {
+                font-size: 20px;
+            }
+            .slide-title h1 {
+                font-size: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="presentation">
+
+    <!-- ===== СЛАЙД 1: ТИТУЛЬНЫЙ ===== -->
+    <div class="slide slide-title active">
+        <div class="school">ГБОУ Школа № 1580 «Бауманская инженерная школа»</div>
+        <h1>ФИЗИК-РЕШИБОТЧИК</h1>
+        <div class="subtitle">Веб-приложение для решения задач по физике и математике</div>
+        <div class="divider"></div>
+        <div class="author">Автор: Фамилия Имя · Класс</div>
+        <div class="supervisor">Руководитель: Фамилия И.О., учитель физики</div>
+        <div class="city-year">Москва — 2025</div>
+    </div>
+
+    <!-- ===== СЛАЙД 2: АКТУАЛЬНОСТЬ ===== -->
+    <div class="slide slide-content">
+        <div class="slide-header">Актуальность</div>
+        <div class="slide-divider"></div>
+        <div class="slide-body">
+            <ul>
+                <li>Сложности при решении задач на уроках физики и математики</li>
+                <li>Отсутствие инструмента с пошаговым объяснением</li>
+                <li>Необходимость интерактивного инструмента для самопроверки</li>
+            </ul>
+            <br>
+            <div class="highlight">Цель: создать бесплатное веб-приложение для обучения</div>
+        </div>
+        <div class="slide-footer">ФИЗИК-РЕШИБОТЧИК | 2025</div>
+        <div class="slide-number">2</div>
+    </div>
+
+    <!-- ===== СЛАЙД 3: АНАЛИЗ АНАЛОГОВ ===== -->
+    <div class="slide slide-content">
+        <div class="slide-header">Анализ аналогов</div>
+        <div class="slide-divider"></div>
+        <div class="slide-body">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Сервис</th>
+                        <th>Плюсы</th>
+                        <th>Минусы</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>WolframAlpha</td>
+                        <td>Мощный</td>
+                        <td>Платный</td>
+                    </tr>
+                    <tr>
+                        <td>Symbolab</td>
+                        <td>Хороший</td>
+                        <td>На английском</td>
+                    </tr>
+                    <tr>
+                        <td>PhySics Solver</td>
+                        <td>Есть</td>
+                        <td>Нет геймификации</td>
+                    </tr>
+                </tbody>
+            </table>
+            <br>
+            <div class="highlight">✓ Бесплатно + русскоязычный + геймификация</div>
+        </div>
+        <div class="slide-footer">ФИЗИК-РЕШИБОТЧИК | 2025</div>
+        <div class="slide-number">3</div>
+    </div>
+
+    <!-- ===== СЛАЙД 4: СХЕМА УСТРОЙСТВА ===== -->
+    <div class="slide slide-content">
+        <div class="slide-header">Схема устройства</div>
+        <div class="slide-divider"></div>
+        <div class="slide-body">
+            <div class="scheme">
+                Пользователь ──▶ Flask API
+                                    │
+                              SymPy Engine
+                                    │
+                              SQLite + YAML
+            </div>
+            <br>
+            <ul>
+                <li>Backend: Python 3.14 + Flask</li>
+                <li>Вычисления: SymPy (символьные)</li>
+                <li>База данных: SQLite + SQLAlchemy</li>
+                <li>Frontend: HTML5 + CSS3 + JavaScript</li>
+            </ul>
+        </div>
+        <div class="slide-footer">ФИЗИК-РЕШИБОТЧИК | 2025</div>
+        <div class="slide-number">4</div>
+    </div>
+
+    <!-- ===== СЛАЙД 5: 3D МОДЕЛЬ ===== -->
+    <div class="slide slide-content">
+        <div class="slide-header">3D модель</div>
+        <div class="slide-divider"></div>
+        <div class="slide-body">
+            <ul>
+                <li>Графики функций (matplotlib → SVG)</li>
+                <li>Векторы сил и скоростей</li>
+                <li>Электрические цепи</li>
+            </ul>
+            <br>
+            <div class="code" style="text-align: center; font-size: 60px;">
+                📊
+            </div>
+            <p style="text-align: center; color: #808080; font-size: 18px;">[Здесь разместить скриншот графика]</p>
+        </div>
+        <div class="slide-footer">ФИЗИК-РЕШИБОТЧИК | 2025</div>
+        <div class="slide-number">5</div>
+    </div>
+
+    <!-- ===== СЛАЙД 6: КОД ПРОГРАММЫ ===== -->
+    <div class="slide slide-content">
+        <div class="slide-header">Код программы</div>
+        <div class="slide-divider"></div>
+        <div class="slide-body">
+            <div class="code">
+def solve_quadratic(a, b, c):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;D = b**2 - 4*a*c<br>
+&nbsp;&nbsp;&nbsp;&nbsp;if D < 0: return 'Нет решений'<br>
+&nbsp;&nbsp;&nbsp;&nbsp;elif D == 0: return -b/(2*a)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;else: return radical_form(D)
+            </div>
+            <ul>
+                <li>SymPy — символьные вычисления</li>
+                <li>Радикальная форма корней (2 ± √3)</li>
+                <li>Пошаговое решение с пояснениями</li>
+            </ul>
+        </div>
+        <div class="slide-footer">ФИЗИК-РЕШИБОТЧИК | 2025</div>
+        <div class="slide-number">6</div>
+    </div>
+
+    <!-- ===== СЛАЙД 7: РЕЗУЛЬТАТЫ ИСПЫТАНИЙ ===== -->
+    <div class="slide slide-content">
+        <div class="slide-header">Результаты испытаний</div>
+        <div class="slide-divider"></div>
+        <div class="slide-body">
+            <ul>
+                <li>85+ задач по физике решены корректно</li>
+                <li>50+ задач по математике решены корректно</li>
+                <li>Время ответа < 2 секунд</li>
+                <li>Положительные отзывы пользователей</li>
+            </ul>
+            <br>
+            <div class="code" style="text-align: center; font-size: 60px;">
+                ✅
+            </div>
+            <p style="text-align: center; color: #808080; font-size: 18px;">[Здесь разместить скриншот интерфейса]</p>
+        </div>
+        <div class="slide-footer">ФИЗИК-РЕШИБОТЧИК | 2025</div>
+        <div class="slide-number">7</div>
+    </div>
+
+    <!-- ===== СЛАЙД 8: СМЕТА ПРОЕКТА ===== -->
+    <div class="slide slide-content">
+        <div class="slide-header">Смета проекта</div>
+        <div class="slide-divider"></div>
+        <div class="slide-body">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Статья расходов</th>
+                        <th>Стоимость</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Хостинг (GitHub Pages)</td>
+                        <td>0 ₽</td>
+                    </tr>
+                    <tr>
+                        <td>Домен</td>
+                        <td>0 ₽</td>
+                    </tr>
+                    <tr>
+                        <td>IDE и инструменты</td>
+                        <td>0 ₽</td>
+                    </tr>
+                    <tr>
+                        <td>Библиотеки (open source)</td>
+                        <td>0 ₽</td>
+                    </tr>
+                </tbody>
+            </table>
+            <br>
+            <div class="highlight">ИТОГО: 0 ₽ (бесплатный проект)</div>
+        </div>
+        <div class="slide-footer">ФИЗИК-РЕШИБОТЧИК | 2025</div>
+        <div class="slide-number">8</div>
+    </div>
+
+    <!-- ===== СЛАЙД 9: ЗАКЛЮЧЕНИЕ ===== -->
+    <div class="slide slide-content">
+        <div class="slide-header">Заключение</div>
+        <div class="slide-divider"></div>
+        <div class="slide-body">
+            <ul>
+                <li>✓ Рабочее веб-приложение создано</li>
+                <li>✓ Пошаговое решение с объяснениями</li>
+                <li>✓ Геймификация повышает мотивацию</li>
+                <li>✓ Адаптивный дизайн (мобильные)</li>
+            </ul>
+            <br>
+            <div class="highlight">Цель проекта достигнута!</div>
+        </div>
+        <div class="slide-footer">ФИЗИК-РЕШИБОТЧИК | 2025</div>
+        <div class="slide-number">9</div>
+    </div>
+
+    <!-- ===== СЛАЙД 10: ИСТОЧНИКИ ИНФОРМАЦИИ ===== -->
+    <div class="slide slide-content">
+        <div class="slide-header">Источники информации</div>
+        <div class="slide-divider"></div>
+        <div class="slide-body">
+            <ol style="padding-left: 25px;">
+                <li>Перышкин А.В. — Физика, 7-9 класс</li>
+                <li>Мордкович А.Г. — Математика, 7-11 класс</li>
+                <li>Документация Flask</li>
+                <li>Документация SymPy</li>
+                <li>ГОС standards Физика/Математика</li>
+                <li>Сайт ГБОУ Школа № 1580</li>
+            </ol>
+        </div>
+        <div class="slide-footer">ФИЗИК-РЕШИБОТЧИК | 2025</div>
+        <div class="slide-number">10</div>
+    </div>
+
+</div>
+
+<!-- ===== НАВИГАЦИЯ ===== -->
+<div class="slide-counter" id="slideCounter">1 / 10</div>
+<div class="nav">
+    <button id="prevBtn" onclick="prevSlide()">← Назад</button>
+    <button id="nextBtn" onclick="nextSlide()">Вперёд →</button>
+</div>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+
+    function showSlide(index) {
+        slides.forEach(s => s.classList.remove('active'));
+        slides[index].classList.add('active');
+
+        document.getElementById('slideCounter').textContent = `${index + 1} / ${totalSlides}`;
+
+        // Прогресс-бар
+        const progress = ((index + 1) / totalSlides) * 100;
+        document.getElementById('progressBar').style.width = `${progress}%`;
+
+        // Кнопки
+        document.getElementById('prevBtn').disabled = index === 0;
+        document.getElementById('nextBtn').disabled = index === totalSlides - 1;
+    }
+
+    function nextSlide() {
+        if (currentSlide < totalSlides - 1) {
+            currentSlide++;
+            showSlide(currentSlide);
+        }
+    }
+
+    function prevSlide() {
+        if (currentSlide > 0) {
+            currentSlide--;
+            showSlide(currentSlide);
+        }
+    }
+
+    // Клавиатура
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+            e.preventDefault();
+            nextSlide();
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            prevSlide();
+        }
+    });
+
+    // Инициализация
+    showSlide(0);
+</script>
+
+</body>
+</html>
