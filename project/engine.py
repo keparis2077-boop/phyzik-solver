@@ -341,7 +341,7 @@ def solve_task(template: dict, inputs: dict, target: str) -> tuple[dict, list, s
         exact_str = ""
 
     # Возвращаем число и единицу отдельно
-    return {result_key: result_num, "_unit": unit}, steps, explanation, exact_str, unit
+    return {result_key: result_num}, steps, explanation, exact_str, unit
 
 
 # ─── Загрузка спецификаций ─────────────────────────────────────

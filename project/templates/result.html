@@ -45,6 +45,16 @@ setTimeout(() => {
     <p class="subtitle">{{ task.category }}</p>
 </div>
 
+<!-- Иллюстрация задачи -->
+{% if task.image %}
+<div class="result-image-section">
+    <h2>🖼️ Иллюстрация</h2>
+    <div class="result-image-container">
+        <img src="{{ task.image }}" alt="{{ task.name }}" style="max-width: 100%; height: auto;">
+    </div>
+</div>
+{% endif %}
+
 <div class="result-grid">
     <!-- Левая панель: Дано + Найти -->
     <div class="task-panel">
@@ -103,17 +113,21 @@ setTimeout(() => {
             </div>
             <div class="answer-display" id="answer-display">
                 {% set target_key = request.form.get('target') %}
-                {% if exact and target_key %}
+                {% if exact and target_key and target_key in task.quantities %}
                     {% set result_value = results[target_key] %}
+                    {% set qty = task.quantities[target_key] %}
+                    {% set label = qty[0] if qty is iterable and qty is not string else qty %}
                     <span class="answer-item" data-decimal="{{ result_value }}" data-unit="{{ unit }}">
-                        {{ task.quantities[target_key][0] }} = {{ result_value }} {{ unit }}
+                        {{ label }} = {{ result_value }} {{ unit }}
                     </span>
                 {% else %}
                     {% for k, v in results.items() %}
                         {% if k != '_unit' %}
                             <span class="answer-item" data-decimal="{{ v }}" data-unit="{{ unit if k == target_key else '' }}">
                                 {% if task.quantities is defined and k in task.quantities %}
-                                    {{ task.quantities[k][0] }} = {{ v }} {{ unit if k == target_key else '' }}
+                                    {% set qty = task.quantities[k] %}
+                                    {% set label = qty[0] if qty is iterable and qty is not string else qty %}
+                                    {{ label }} = {{ v }} {{ unit if k == target_key else '' }}
                                 {% elif task.outputs is defined and k in task.outputs %}
                                     {{ task.outputs[k] }} = {{ v }} {{ unit if k == target_key else '' }}
                                 {% else %}
@@ -142,8 +156,12 @@ setTimeout(() => {
 <div class="graph-section">
     <h2>📊 График</h2>
     <div class="graph-container">
-        <img src="{{ graph_svg }}" alt="График зависимости" style="max-width: 100%; height: auto;">
+        {{ graph_svg|safe }}
     </div>
+</div>
+{% else %}
+<div class="graph-section" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+    <p style="font-size: 14px;">График недоступен для этой задачи</p>
 </div>
 {% endif %}
 

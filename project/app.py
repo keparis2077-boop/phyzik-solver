@@ -83,12 +83,12 @@ def register():
         if len(password) < 6:
             return render_template('register.html', error='Пароль должен быть минимум 6 символов')
         
-        success, error = register_user(username, email, password)
+        success, message, user_data = register_user(username, email, password)
         if success:
             flash('Регистрация успешна! Войдите в аккаунт.', 'success')
             return redirect(url_for('login'))
         else:
-            return render_template('register.html', error=error)
+            return render_template('register.html', error=message)
     
     return render_template('register.html')
 
@@ -169,6 +169,8 @@ def solve(task_id):
             if graph_type:
                 try:
                     graph_svg = generate_graph(graph_type, known)
+                    if not graph_svg or len(graph_svg) < 100:
+                        graph_svg = None
                 except Exception:
                     graph_svg = None
         except Exception as e:
@@ -204,6 +206,8 @@ def solve(task_id):
         if graph_type:
             try:
                 graph_svg = generate_graph(graph_type, dict(request.form))
+                if not graph_svg or len(graph_svg) < 100:
+                    graph_svg = None
             except Exception:
                 graph_svg = None
     except Exception as e:
@@ -335,11 +339,11 @@ def chemistry():
     return render_template('chemistry.html',
                            user=user,
                            chemistry_tasks=chemistry_tasks,
-                           avogadro_tasks=[t for t in chemistry_tasks if 'Авогадро' in t['name']],
-                           gas_law_tasks=[t for t in chemistry_tasks if 'Газ' in t['name']],
-                           concentration_tasks=[t for t in chemistry_tasks if 'Раствор' in t['name']],
-                           stoichiometry_tasks=[t for t in chemistry_tasks if 'Стехиометрия' in t['name']],
-                           mass_percent_tasks=[t for t in chemistry_tasks if 'Массовая' in t['name']])
+                           avogadro_tasks=[t for t in chemistry_tasks if 'авог' in t['name'].lower()],
+                           gas_law_tasks=[t for t in chemistry_tasks if 'газ' in t['name'].lower() or 'закон' in t['name'].lower()],
+                           concentration_tasks=[t for t in chemistry_tasks if 'раств' in t['name'].lower() or 'концентрац' in t['name'].lower()],
+                           stoichiometry_tasks=[t for t in chemistry_tasks if 'стехиометр' in t['name'].lower()],
+                           mass_percent_tasks=[t for t in chemistry_tasks if 'массов' in t['name'].lower()])
 
 
 @app.route('/chemistry/task/<task_id>')
@@ -397,6 +401,8 @@ def chemistry_solve(task_id):
             if graph_type:
                 try:
                     graph_svg = generate_graph(graph_type, known)
+                    if not graph_svg or len(graph_svg) < 100:
+                        graph_svg = None
                 except Exception:
                     graph_svg = None
         except Exception as e:
@@ -1049,4 +1055,4 @@ def profile():
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=8000, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)

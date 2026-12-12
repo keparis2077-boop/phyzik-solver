@@ -1876,12 +1876,17 @@ main {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 40px 20px;
-    background: linear-gradient(135deg, var(--bg) 0%, rgba(99, 102, 241, 0.05) 100%);
+    padding: 30px;
+    background: #ffffff;
     border-radius: var(--radius-sm);
-    color: var(--text-secondary);
-    font-size: 14px;
-    gap: 12px;
+    border: 1px solid var(--border);
+    min-height: 180px;
+}
+
+.task-image-placeholder img {
+    max-width: 100%;
+    height: auto;
+    display: block;
 }
 
 .placeholder-icon {
@@ -2881,4 +2886,69 @@ main {
     color: rgba(255, 255, 255, 0.6);
     font-weight: 400;
     margin: 0 4px;
+}
+
+/* ===== Иллюстрация на странице результата ===== */
+.result-image-section {
+    background: var(--panel);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-md);
+}
+
+.result-image-section h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text);
+}
+
+.result-image-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 150px;
+    background: #ffffff;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    padding: 20px;
+}
+
+.result-image-container img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* ===== График ===== */
+.graph-section {
+    background: var(--panel);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-top: 24px;
+    box-shadow: var(--shadow-md);
+}
+
+.graph-section h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text);
+}
+
+.graph-container {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+}
+
+.graph-container svg {
+    width: 100%;
+    max-width: 900px;
+    height: auto;
+    display: block;
 }

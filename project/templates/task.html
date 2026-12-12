@@ -497,6 +497,20 @@
 <div class="task-layout">
     <!-- Левая панель: информация -->
     <div class="task-info-panel">
+        {% if task.image %}
+        <div class="info-card">
+            <div class="info-card-header">
+                <span class="info-card-icon">🖼️</span>
+                <h2>Иллюстрация</h2>
+            </div>
+            <div class="info-card-body">
+                <div class="task-image-placeholder">
+                    <img src="{{ task.image }}" alt="{{ task.name }}" style="max-width: 100%; height: auto; border-radius: 8px;">
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
         <div class="info-card">
             <div class="info-card-header">
                 <span class="info-card-icon">📋</span>
