@@ -49,6 +49,14 @@ def get_current_user():
     return None
 
 
+# ==================== ПРЕЗЕНТАЦИЯ ====================
+
+@app.route('/presentation')
+def presentation():
+    user = get_current_user()
+    return render_template('presentation.html', user=user)
+
+
 # ==================== АВТОРИЗАЦИЯ ====================
 
 @app.route('/login', methods=['GET', 'POST'])
