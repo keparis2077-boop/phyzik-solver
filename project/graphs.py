@@ -331,22 +331,24 @@ def _draw_pressure(width, height, margin, data):
 
 
 def _draw_newton(width, height, margin, data):
-    """F = m*a"""
-    m = _safe_float(data.get('m', 10), 10)
-    if m <= 0:
-        m = 10
-    a_max = _safe_float(data.get('a', 10), 10)
+    """F = m*a — зависимость силы от массы при фиксированном ускорении"""
+    a = _safe_float(data.get('a', 10), 10)
+    if a <= 0:
+        a = 10
+    m_max = _safe_float(data.get('m', 10), 10)
+    if m_max <= 0:
+        m_max = 10
 
-    def F(a):
+    def F(m):
         return m * a
 
     lines = [{
-        'points': _build_points(F, 0, a_max, 100, 0, a_max, 0, m * a_max * 1.2, margin, width - margin, margin, height - margin),
+        'points': _build_points(F, 0, m_max, 100, 0, m_max, 0, m_max * a * 1.2, margin, width - margin, margin, height - margin),
         'color': '#f5576c',
         'width': 2.5
     }]
 
-    return _build_svg("a (м/с²)", "F (Н)", 0, a_max, 0, m * a_max * 1.2, lines, width, height, margin)
+    return _build_svg("m (кг)", "F (Н)", 0, m_max, 0, m_max * a * 1.2, lines, width, height, margin)
 
 
 def _draw_power(width, height, margin, data):

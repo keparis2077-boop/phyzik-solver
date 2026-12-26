@@ -18,13 +18,6 @@ PHYSICS_CONSTANTS = {
 }
 
 
-def _resolve_constant(name: str) -> float:
-    """Возвращает значение физической константы."""
-    if name in PHYSICS_CONSTANTS:
-        return PHYSICS_CONSTANTS[name]
-    raise ValueError(f"Неизвестная константа: {name}")
-
-
 def _eval_expression(expr: str, known: dict) -> float:
     """
     Вычисляет выражение (например 'R1 + R2' или 'F = m * a') в контексте known.
@@ -54,7 +47,7 @@ def _eval_expression(expr: str, known: dict) -> float:
         "e": math.e,
     })
 
-    # Добавляем константы
+    # Добавляем физические константы
     for name, val in PHYSICS_CONSTANTS.items():
         namespace[name] = val
 

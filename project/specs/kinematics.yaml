@@ -125,8 +125,6 @@ templates:
     image: "/static/img/freefall.svg"
     description: "h = g·t²/2, v = g·t"
     graph_type: "freefall"
-    constants:
-      g: { value: 9.8, unit: "м/с²", label: "Ускорение свободного падения" }
     variables:
       t: { label: "Время t", unit: "с", type: float }
       h: { label: "Высота h", unit: "м", type: float }
@@ -183,8 +181,6 @@ templates:
     image: "/static/img/ballistics.svg"
     description: "L = v₀²·sin(2α)/g, H = v₀²·sin²(α)/(2g), t = 2·v₀·sin(α)/g"
     graph_type: "ballistics"
-    constants:
-      g: { value: 9.8, unit: "м/с²", label: "Ускорение свободного падения" }
     variables:
       v0: { label: "Начальная скорость v₀", unit: "м/с", type: float }
       alpha: { label: "Угол α", unit: "градусы", type: float }

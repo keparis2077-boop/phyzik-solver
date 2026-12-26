@@ -50,51 +50,7 @@ templates:
           - "S = {F}/{p} = {result:.4f} м²"
     explanation: "Давление: p = F/S."
 
-  - id: density
-    name: "Плотность вещества"
-    category: "Давление"
-    icon: "🧪"
-    image: "/static/img/density.svg"
-    description: "ρ = m/V"
-    graph_type: "pressure"
-    variables:
-      m:   { label: "Масса m", unit: "кг", type: float }
-      V:   { label: "Объём V", unit: "м³", type: float }
-      rho: { label: "Плотность ρ", unit: "кг/м³", type: float }
-    solutions:
-      - id: rho_from_mV
-        target: rho
-        label: "Плотность ρ"
-        requires: [m, V]
-        formula: "m / V"
-        constraints:
-          - field: V
-            condition: "!="
-            value: 0
-        steps:
-          - "Формула: ρ = m/V"
-          - "ρ = {m}/{V} = {result:.3f} кг/м³"
-      - id: m_from_rhoV
-        target: m
-        label: "Массу m"
-        requires: [rho, V]
-        formula: "rho * V"
-        steps:
-          - "Из ρ = m/V: m = ρ·V"
-          - "m = {rho}·{V} = {result:.3f} кг"
-      - id: V_from_rhom
-        target: V
-        label: "Объём V"
-        requires: [rho, m]
-        formula: "m / rho"
-        constraints:
-          - field: rho
-            condition: "!="
-            value: 0
-        steps:
-          - "Из ρ = m/V: V = m/ρ"
-          - "V = {m}/{rho} = {result:.4f} м³"
-    explanation: "Плотность: ρ = m/V."
+  # density — дубликат из motion.yaml, удалён
 
   - id: archimedes_force
     name: "Сила Архимеда"
@@ -103,12 +59,10 @@ templates:
     image: "/static/img/archimedes.svg"
     description: "F_A = ρ·g·V"
     graph_type: "pressure"
-    constants:
-      g: { value: 9.8, unit: "м/с²", label: "Ускорение свободного падения" }
     variables:
       rho: { label: "Плотность жидкости ρ", unit: "кг/м³", type: float }
-      V:   { label: "Объём тела V", unit: "м³", type: float }
-      F:   { label: "Сила Архимеда F_A", unit: "Н", type: float }
+      V: { label: "Объём тела V", unit: "м³", type: float }
+      F: { label: "Сила Архимеда F_A", unit: "Н", type: float }
     solutions:
       - id: F_from_rhoV
         target: F

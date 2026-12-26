@@ -72,42 +72,7 @@ templates:
           - "d = {k}·{lambda_} / sin({phi}°) = {result:.1f} мкм"
     explanation: "Дифракционная решётка: d·sin(φ) = k·λ."
 
-  - id: photon_energy
-    name: "Энергия фотона"
-    category: "Квантовая физика"
-    icon: "⚛️"
-    description: "E = h·ν = h·c/λ"
-    variables:
-      lambda_: { label: "Длина волны λ", unit: "нм", type: float }
-      nu: { label: "Частота ν", unit: "Гц", type: float }
-      E: { label: "Энергия фотона E", unit: "эВ", type: float }
-    solutions:
-      - id: E_from_lambda
-        target: E
-        label: "Энергию фотона E"
-        requires: [lambda_]
-        formula: "1240 / lambda_"
-        steps:
-          - "Формула: E = h·c/λ ≈ 1240/λ (эВ·нм)"
-          - "E = 1240 / {lambda_} = {result:.2f} эВ"
-      - id: lambda_from_E
-        target: lambda_
-        label: "Длину волны λ"
-        requires: [E]
-        formula: "1240 / E"
-        steps:
-          - "Из E = 1240/λ: λ = 1240/E"
-          - "λ = 1240 / {E} = {result:.1f} нм"
-      - id: nu_from_E
-        target: nu
-        label: "Частоту ν"
-        requires: [E]
-        formula: "E * 1.602e-19 / 6.626e-34"
-        steps:
-          - "Формула: E = h·ν"
-          - "ν = E·e / h"
-          - "ν = {E}·1.602·10⁻¹⁹ / 6.626·10⁻³⁴ = {result:.2e} Гц"
-    explanation: "Энергия фотона: E = hν = hc/λ."
+  # photon_energy и nu_from_E — дубликаты из quantum.yaml, удалены
 
   - id: photoelectric_effect
     name: "Фотоэффект (уравнение Эйнштейна)"
@@ -141,35 +106,7 @@ templates:
           - "A = 1240/{lambda_} - {U_z} = {result:.2f} эВ"
     explanation: "Фотоэффект: hν = A + E_k."
 
-  - id: de_broglie
-    name: "Длина волны де Бройля"
-    category: "Квантовая физика"
-    icon: "🌊"
-    description: "λ = h/p = h/(m·v)"
-    variables:
-      m: { label: "Масса частицы m", unit: "кг", type: float }
-      v: { label: "Скорость v", unit: "м/с", type: float }
-      p: { label: "Импульс p", unit: "кг·м/с", type: float }
-      lambda_: { label: "Длина волны λ", unit: "нм", type: float }
-    solutions:
-      - id: lambda_from_mv
-        target: lambda_
-        label: "Длину волны λ"
-        requires: [m, v]
-        formula: "6.626e-34 / (m * v)"
-        steps:
-          - "Формула де Бройля: λ = h/(m·v)"
-          - "λ = 6.626·10⁻³⁴ / ({m}·{v}) = {result:.2e} м"
-          - "λ = {result_e:.1f} нм"
-      - id: v_from_lm
-        target: v
-        label: "Скорость v"
-        requires: [lambda_, m]
-        formula: "6.626e-34 / (m * lambda_)"
-        steps:
-          - "Из λ = h/(m·v): v = h/(m·λ)"
-          - "v = 6.626·10⁻³⁴ / ({m}·{lambda_}) = {result:.2e} м/с"
-    explanation: "Волны де Бройля: λ = h/p."
+  # de_broglie — дубликат из quantum.yaml, удалён
 
   - id: Bohr
     name: "Модель атома Бора"

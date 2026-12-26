@@ -57,8 +57,6 @@ templates:
     image: "/static/img/gravity.svg"
     description: "F = m·g"
     graph_type: "newton"
-    constants:
-      g: { value: 9.8, unit: "м/с²", label: "Ускорение свободного падения" }
     variables:
       m: { label: "Масса m", unit: "кг", type: float }
       F: { label: "Сила тяжести F", unit: "Н", type: float }

@@ -4,33 +4,7 @@
 # ============================================================
 
 templates:
-  - id: gravity_force
-    name: "Сила тяжести"
-    category: "Динамика"
-    icon: "🌍"
-    description: "F = m·g"
-    variables:
-      m: { label: "Масса m", unit: "кг", type: float }
-      g: { label: "Ускорение свободного падения g", unit: "м/с²", type: float }
-      F: { label: "Сила тяжести F", unit: "Н", type: float }
-    solutions:
-      - id: F_from_mg
-        target: F
-        label: "Силу тяжести F"
-        requires: [m, g]
-        formula: "m * g"
-        steps:
-          - "Формула: F = m·g"
-          - "F = {m}·{g} = {result:.2f} Н"
-      - id: m_from_Fg
-        target: m
-        label: "Массу m"
-        requires: [F, g]
-        formula: "F / g"
-        steps:
-          - "Из F = m·g: m = F/g"
-          - "m = {F}/{g} = {result:.3f} кг"
-    explanation: "Сила тяжести: F = m·g, где g ≈ 9.8 м/с²."
+  # gravity_force — дубликат из dynamics.yaml, удалён
 
   - id: elastic_force
     name: "Сила упругости (закон Гука)"
@@ -68,25 +42,24 @@ templates:
     variables:
       mu: { label: "Коэффициент трения μ", unit: "", type: float }
       m: { label: "Масса m", unit: "кг", type: float }
-      g: { label: "Ускорение свободного падения g", unit: "м/с²", type: float }
       F: { label: "Сила трения Fтр", unit: "Н", type: float }
     solutions:
       - id: F_from_mumg
         target: F
         label: "Силу трения Fтр"
-        requires: [mu, m, g]
+        requires: [mu, m]
         formula: "mu * m * g"
         steps:
           - "Формула: Fтр = μ·N = μ·m·g"
-          - "Fтр = {mu}·{m}·{g} = {result:.2f} Н"
-      - id: mu_from_Fmg
+          - "Fтр = {mu}·{m}·9.8 = {result:.2f} Н"
+      - id: mu_from_Fm
         target: mu
         label: "Коэффициент трения μ"
-        requires: [F, m, g]
+        requires: [F, m]
         formula: "F / (m * g)"
         steps:
           - "Из Fтр = μ·m·g: μ = F/(m·g)"
-          - "μ = {F}/({m}·{g}) = {result:.3f}"
+          - "μ = {F}/({m}·9.8) = {result:.3f}"
     explanation: "Сила трения скольжения: Fтр = μ·N."
 
   - id: newton_second
@@ -168,23 +141,22 @@ templates:
     description: "P = m·g"
     variables:
       m: { label: "Масса m", unit: "кг", type: float }
-      g: { label: "Ускорение свободного падения g", unit: "м/с²", type: float }
       P: { label: "Вес P", unit: "Н", type: float }
     solutions:
-      - id: P_from_mg
+      - id: P_from_m
         target: P
         label: "Вес P"
-        requires: [m, g]
+        requires: [m]
         formula: "m * g"
         steps:
           - "Формула: P = m·g"
-          - "P = {m}·{g} = {result:.2f} Н"
-      - id: m_from_Pg
+          - "P = {m}·9.8 = {result:.2f} Н"
+      - id: m_from_P
         target: m
         label: "Массу m"
-        requires: [P, g]
+        requires: [P]
         formula: "P / g"
         steps:
           - "Из P = m·g: m = P/g"
-          - "m = {P}/{g} = {result:.3f} кг"
+          - "m = {P}/9.8 = {result:.3f} кг"
     explanation: "Вес — сила, с которой тело давит на опору или растягивает подвес."
